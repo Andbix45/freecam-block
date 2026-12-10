@@ -1,0 +1,6 @@
+name: FreecamBlock
+version: 0.1.0
+main: dev.andbix.freecamblock.FreecamBlock
+api-version: '26.3'
+author: Andbix
+website: https://andbix.dev

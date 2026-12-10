@@ -1,0 +1,18 @@
+# Freecam 1.6.0
+translation-key: key.freecam.toggle
+translations:
+  - "تبديل فري كام"            # ar
+  - "Freecam Umschalten"       # de
+  - "Toggle Freecam"           # en
+  - "Alternar Freecam"         # es / pt
+  - "استفاده از فری کم"        # fa
+  - "Basculer la caméra libre" # fr
+  - "Attiva/Disattiva la freecam" # it
+  - "Freecamの切り替え"         # ja
+  - "Włącz/Wyłącz Freecam"     # pl
+  - "Переключить Freecam"      # ru
+  - "Växla till Freecam"       # sv
+  - "Freecam Aç/Kapa"          # tr
+  - "Перемкнути Freecam"       # uk
+  - "切换自由视角(Freecam)"      # zh_cn
+  - "切換 Freecam"              # zh_tw
