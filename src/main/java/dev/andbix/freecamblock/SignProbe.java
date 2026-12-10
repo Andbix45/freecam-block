@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
+import org.bukkit.World;
 
 final class SignProbe extends ChannelDuplexHandler {
 
@@ -65,22 +66,54 @@ final class SignProbe extends ChannelDuplexHandler {
         return player;
     }
 
-    void attach() {
+    World world() {
+        return level.getWorld();
+    }
+
+    int chunkX() {
+        return SectionPos.blockToSectionCoord(signPos.getX());
+    }
+
+    int chunkZ() {
+        return SectionPos.blockToSectionCoord(signPos.getZ());
+    }
+
+    boolean attach() {
+        if (!channel.isActive() || channel.pipeline().get(HandlerNames.PACKET_HANDLER) == null) {
+            return false;
+        }
+
         channel.pipeline().addBefore(HandlerNames.PACKET_HANDLER, HANDLER_NAME, this);
+        return true;
     }
 
     void stop() {
+        stopWithPackets(List.of());
+    }
 
-        List<Packet<?>> restorePackets = buildRestorePackets();
+    void stopAndRestore() {
+        stopWithPackets(buildRestorePackets());
+    }
 
+    void stopAndScheduleRestore(Runnable restoreScheduler) {
         channel.eventLoop().execute(() -> {
             finished = true;
+            removeFromPipeline();
             if (probeSent && channel.isActive()) {
-                restorePackets.forEach(channel::write);
-                channel.flush();
+                restoreScheduler.run();
             }
-            if (channel.pipeline().context(this) != null) {
-                channel.pipeline().remove(this);
+        });
+    }
+
+    void restore() {
+        List<Packet<?>> restorePackets = buildRestorePackets();
+        if (restorePackets.isEmpty()) {
+            return;
+        }
+
+        channel.eventLoop().execute(() -> {
+            if (channel.isActive()) {
+                sendPackets(restorePackets);
             }
         });
     }
@@ -106,21 +139,41 @@ final class SignProbe extends ChannelDuplexHandler {
         ctx.fireChannelRead(msg);
     }
 
+    private void stopWithPackets(List<Packet<?>> restorePackets) {
+        channel.eventLoop().execute(() -> {
+            finished = true;
+            if (probeSent && channel.isActive() && !restorePackets.isEmpty()) {
+                sendPackets(restorePackets);
+            }
+            removeFromPipeline();
+        });
+    }
+
+    private void sendPackets(List<Packet<?>> packets) {
+        packets.forEach(channel::write);
+        channel.flush();
+    }
+
+    private void removeFromPipeline() {
+        if (channel.pipeline().context(this) != null) {
+            channel.pipeline().remove(this);
+        }
+    }
+
     private boolean isSignChunk(Object msg) {
         return msg instanceof ClientboundLevelChunkWithLightPacket chunk
-            && chunk.x() == SectionPos.blockToSectionCoord(signPos.getX())
-            && chunk.z() == SectionPos.blockToSectionCoord(signPos.getZ());
+            && chunk.x() == chunkX()
+            && chunk.z() == chunkZ();
     }
 
     private boolean containsModTranslation(ServerboundSignUpdatePacket reply) {
-        List<String> lines = reply.lines();
-        return lines.get(1).equals(marker) && signature.isTranslation(lines.get(0));
+        return signature.matchesSignResponse(reply.lines(), marker);
     }
 
     private List<Packet<?>> buildProbePackets() {
         SignBlockEntity sign = new SignBlockEntity(signPos, SIGN);
-        sign.setLevel(level); // serialize the sign text
         sign.setText(buildSignText(), SignTextSlot.FRONT);
+        sign.setLevel(level);
 
         return List.of(
             new ClientboundBlockUpdatePacket(signPos, SIGN),
