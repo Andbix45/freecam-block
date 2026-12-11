@@ -1,0 +1,43 @@
+name: Sync Modrinth Description
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'README.md'
+      - '.github/workflows/sync-modrinth-description.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-modrinth-description
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Update Modrinth project description
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: 91uRxrcR
+        run: |
+          if [ -z "$MODRINTH_TOKEN" ]; then
+            echo "::error::MODRINTH_TOKEN secret is not set."
+            exit 1
+          fi
+
+          jq -Rs '{body: .}' README.md | curl --fail-with-body -sS -X PATCH \
+            "https://api.modrinth.com/v2/project/${MODRINTH_PROJECT_ID}" \
+            -H "Authorization: ${MODRINTH_TOKEN}" \
+            -H "User-Agent: ${GITHUB_REPOSITORY} (github-actions)" \
+            -H "Content-Type: application/json" \
+            --data-binary @-
+
+          echo "Successfully synced README.md to Modrinth project ${MODRINTH_PROJECT_ID}."
