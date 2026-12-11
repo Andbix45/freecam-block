@@ -17,16 +17,13 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
-import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.World;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
@@ -43,9 +40,10 @@ final class SignProbe extends ChannelDuplexHandler {
 
     private final Player bukkitPlayer;
     private final ServerPlayer player;
-    private final ServerLevel level;
+    private final Level level;
     private final BlockPos signPos;
     private final SignPayload payload;
+    private final SignProtocol protocol;
     private final ResponseHandler responseHandler;
     private final Channel channel;
     private final String handlerName;
@@ -55,12 +53,18 @@ final class SignProbe extends ChannelDuplexHandler {
 
     private boolean probeSent;
 
-    SignProbe(Player bukkitPlayer, List<List<ModSignature>> signatureLines, ResponseHandler responseHandler) {
+    SignProbe(
+        Player bukkitPlayer,
+        List<List<ModSignature>> signatureLines,
+        SignProtocol protocol,
+        ResponseHandler responseHandler
+    ) {
         this.bukkitPlayer = bukkitPlayer;
         this.player = ((CraftPlayer) bukkitPlayer).getHandle();
-        this.level = player.level();
-        this.signPos = selectSignPos(player);
+        this.level = playerLevel(player);
+        this.signPos = selectSignPos(player, level);
         this.payload = SignPayload.create(signatureLines);
+        this.protocol = protocol;
         this.responseHandler = responseHandler;
         this.channel = player.connection.connection.channel;
         this.handlerName = "freecamblock-" + PROBE_IDS.incrementAndGet();
@@ -154,10 +158,10 @@ final class SignProbe extends ChannelDuplexHandler {
         if (probeSent
             && !finished.get()
             && msg instanceof ServerboundSignUpdatePacket reply
-            && reply.pos().equals(signPos)
+            && protocol.signUpdatePos(reply).equals(signPos)
             && finished.compareAndSet(false, true)) {
             removeFromPipeline();
-            ModSignature detectedMod = payload.matchResponse(reply.lines());
+            ModSignature detectedMod = payload.matchResponse(protocol.signUpdateLines(reply));
             responseHandler.onResponse(this, detectedMod);
             return;
         }
@@ -186,28 +190,28 @@ final class SignProbe extends ChannelDuplexHandler {
 
     private boolean isSignChunk(Object msg) {
         return msg instanceof ClientboundLevelChunkWithLightPacket chunk
-            && chunk.x() == chunkX()
-            && chunk.z() == chunkZ();
+            && protocol.chunkX(chunk) == chunkX()
+            && protocol.chunkZ(chunk) == chunkZ();
     }
 
     private List<Packet<?>> buildProbePackets() {
         BlockState signState = Blocks.OAK_SIGN.defaultBlockState();
         SignBlockEntity sign = new SignBlockEntity(signPos, signState);
         List<Component> lines = payload.buildSignLines();
-        sign.setText(new SignText(lines, lines, DyeColor.BLACK, false), SignTextSlot.FRONT);
+        protocol.setFrontText(sign, protocol.createSignText(lines));
         sign.setLevel(level);
 
         return List.of(
             new ClientboundBlockUpdatePacket(signPos, signState),
             sign.getUpdatePacket(),
-            new ClientboundOpenSignEditorPacket(signPos, SignTextSlot.FRONT),
+            protocol.createOpenSignEditorPacket(signPos),
             new ClientboundContainerClosePacket(0)
         );
     }
 
     private List<Packet<?>> buildRestorePackets() {
         boolean canRestore = bukkitPlayer.isOnline()
-            && player.level() == level
+            && playerLevel(player) == level
             && level.hasChunkAt(signPos);
         if (!canRestore) {
             return List.of();
@@ -223,19 +227,24 @@ final class SignProbe extends ChannelDuplexHandler {
         return packets;
     }
 
-    private static BlockPos selectSignPos(ServerPlayer player) {
+    // Call Entity.level() rather than ServerPlayer.level(), which does not exist in 1.21.5.
+    private static Level playerLevel(Entity entity) {
+        return entity.level();
+    }
+
+    private static BlockPos selectSignPos(ServerPlayer player, Level level) {
         BlockPos pos = player.blockPosition();
         BlockPos below = pos.below(2);
-        if (!player.level().isOutsideBuildHeight(below)) {
+        if (!level.isOutsideBuildHeight(below)) {
             return below;
         }
 
         BlockPos above = pos.above(2);
-        if (!player.level().isOutsideBuildHeight(above)) {
+        if (!level.isOutsideBuildHeight(above)) {
             return above;
         }
 
-        int clampedY = Math.clamp(pos.getY(), player.level().getMinY(), player.level().getMaxY());
+        int clampedY = Math.clamp(pos.getY(), level.getMinY(), level.getMaxY());
         return new BlockPos(pos.getX(), clampedY, pos.getZ());
     }
 }

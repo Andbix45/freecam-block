@@ -1,3 +1,6 @@
+import io.papermc.paperweight.userdev.ReobfArtifactConfiguration
+import org.gradle.api.attributes.java.TargetJvmVersion
+
 plugins {
     java
     id("io.papermc.paperweight.userdev") version "2.0.0-beta.21"
@@ -15,8 +18,14 @@ dependencies {
     paperweight.paperDevBundle("26.3.build.263-stable")
 }
 
+paperweight.reobfArtifactConfiguration = ReobfArtifactConfiguration.MOJANG_PRODUCTION
+
 java.toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 tasks.compileJava {
-    options.release.set(25)
+    options.release.set(21)
     options.encoding = "UTF-8"
+}
+
+configurations.compileClasspath {
+    attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
 }

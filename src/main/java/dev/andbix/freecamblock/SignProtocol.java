@@ -1,0 +1,334 @@
+package dev.andbix.freecamblock;
+
+import io.netty.channel.Channel;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.util.Arrays;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.Connection;
+import net.minecraft.network.HandlerNames;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
+import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
+import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerCommonPacketListenerImpl;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.state.BlockState;
+import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
+
+import static java.lang.invoke.MethodType.methodType;
+
+
+// Resolves and caches version specific NMS Methodhandles at startup.
+record SignProtocol(
+    MethodHandle createSignText,
+    MethodHandle setFrontText,
+    MethodHandle createOpenSignEditorPacket,
+    MethodHandle chunkX,
+    MethodHandle chunkZ,
+    MethodHandle signUpdatePos,
+    MethodHandle signUpdateLines
+) {
+
+    private static final String SIGN_TEXT_SLOT_CLASS = "net.minecraft.world.level.block.entity.SignTextSlot";
+
+    static SignProtocol resolve() {
+        MethodHandles.Lookup publicLookup = MethodHandles.publicLookup();
+        MethodHandles.Lookup privateLookup = MethodHandles.lookup();
+
+        verifySharedNms(publicLookup);
+
+        Class<?> signTextSlotClass = loadOptionalClass(SIGN_TEXT_SLOT_CLASS);
+        Object frontSlot = resolveFrontSlot(publicLookup, signTextSlotClass);
+
+        return new SignProtocol(
+            resolveCreateSignText(publicLookup, privateLookup),
+            resolveSetFrontText(publicLookup, signTextSlotClass, frontSlot),
+            resolveOpenSignEditorPacket(publicLookup, signTextSlotClass, frontSlot),
+            findGetterVariant(publicLookup, ClientboundLevelChunkWithLightPacket.class, int.class, "x", "getX"),
+            findGetterVariant(publicLookup, ClientboundLevelChunkWithLightPacket.class, int.class, "z", "getZ"),
+            findGetterVariant(publicLookup, ServerboundSignUpdatePacket.class, BlockPos.class, "pos", "getPos"),
+            resolveSignUpdateLines(publicLookup, privateLookup)
+        );
+    }
+
+    SignText createSignText(List<Component> lines) {
+        try {
+            return (SignText) createSignText.invokeExact(lines, lines, DyeColor.BLACK, false);
+        } catch (Throwable t) {
+            throw propagate(t);
+        }
+    }
+
+    void setFrontText(SignBlockEntity sign, SignText text) {
+        try {
+            setFrontText.invokeExact(sign, text);
+        } catch (Throwable t) {
+            throw propagate(t);
+        }
+    }
+
+    Packet<?> createOpenSignEditorPacket(BlockPos pos) {
+        try {
+            return (Packet<?>) createOpenSignEditorPacket.invokeExact(pos);
+        } catch (Throwable t) {
+            throw propagate(t);
+        }
+    }
+
+    int chunkX(ClientboundLevelChunkWithLightPacket packet) {
+        try {
+            return (int) chunkX.invokeExact(packet);
+        } catch (Throwable t) {
+            throw propagate(t);
+        }
+    }
+
+    int chunkZ(ClientboundLevelChunkWithLightPacket packet) {
+        try {
+            return (int) chunkZ.invokeExact(packet);
+        } catch (Throwable t) {
+            throw propagate(t);
+        }
+    }
+
+    BlockPos signUpdatePos(ServerboundSignUpdatePacket packet) {
+        try {
+            return (BlockPos) signUpdatePos.invokeExact(packet);
+        } catch (Throwable t) {
+            throw propagate(t);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    List<String> signUpdateLines(ServerboundSignUpdatePacket packet) {
+        try {
+            return (List<String>) signUpdateLines.invokeExact(packet);
+        } catch (Throwable t) {
+            throw propagate(t);
+        }
+    }
+
+    private static void verifySharedNms(MethodHandles.Lookup lookup) {
+        try {
+            lookup.findVirtual(CraftPlayer.class, "getHandle", methodType(ServerPlayer.class));
+            lookup.findVirtual(Entity.class, "level", methodType(Level.class));
+            lookup.findVirtual(Entity.class, "blockPosition", methodType(BlockPos.class));
+            lookup.findGetter(ServerPlayer.class, "connection", ServerGamePacketListenerImpl.class);
+            lookup.findGetter(ServerCommonPacketListenerImpl.class, "connection", Connection.class);
+            lookup.findGetter(Connection.class, "channel", Channel.class);
+            lookup.findStaticGetter(HandlerNames.class, "PACKET_HANDLER", String.class);
+            lookup.findStaticGetter(Blocks.class, "OAK_SIGN", Block.class);
+            lookup.findStaticGetter(DyeColor.class, "BLACK", DyeColor.class);
+            lookup.findConstructor(SignBlockEntity.class, methodType(void.class, BlockPos.class, BlockState.class));
+            lookup.findVirtual(BlockEntity.class, "setLevel", methodType(void.class, Level.class));
+            lookup.findVirtual(BlockEntity.class, "getUpdatePacket", methodType(Packet.class));
+            lookup.findVirtual(Level.class, "getWorld", methodType(CraftWorld.class));
+            lookup.findVirtual(Level.class, "hasChunkAt", methodType(boolean.class, BlockPos.class));
+            lookup.findVirtual(Level.class, "getBlockState", methodType(BlockState.class, BlockPos.class));
+            lookup.findVirtual(Level.class, "getBlockEntity", methodType(BlockEntity.class, BlockPos.class));
+            lookup.findVirtual(Level.class, "isOutsideBuildHeight", methodType(boolean.class, BlockPos.class));
+            lookup.findVirtual(Level.class, "getMinY", methodType(int.class));
+            lookup.findVirtual(Level.class, "getMaxY", methodType(int.class));
+            lookup.findConstructor(
+                ClientboundBlockUpdatePacket.class,
+                methodType(void.class, BlockPos.class, BlockState.class)
+            );
+            lookup.findConstructor(ClientboundContainerClosePacket.class, methodType(void.class, int.class));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Unsupported NMS internals: " + e.getMessage(), e);
+        }
+    }
+
+    private static Class<?> loadOptionalClass(String name) {
+        try {
+            return Class.forName(name, false, SignBlockEntity.class.getClassLoader());
+        } catch (ClassNotFoundException ignored) {
+            return null;
+        }
+    }
+
+    private static Object resolveFrontSlot(MethodHandles.Lookup lookup, Class<?> signTextSlotClass) {
+        if (signTextSlotClass == null) {
+            return null;
+        }
+        try {
+            return lookup.findStaticGetter(signTextSlotClass, "FRONT", signTextSlotClass).invoke();
+        } catch (Throwable t) {
+            throw new IllegalStateException("Failed to resolve SignTextSlot.FRONT", t);
+        }
+    }
+
+    private static MethodHandle resolveCreateSignText(
+        MethodHandles.Lookup publicLookup,
+        MethodHandles.Lookup privateLookup
+    ) {
+        try {
+            return publicLookup.findConstructor(
+                SignText.class,
+                methodType(void.class, List.class, List.class, DyeColor.class, boolean.class)
+            );
+        } catch (NoSuchMethodException | IllegalAccessException ignored) {
+        }
+
+        try {
+            MethodHandle arrayCtor = publicLookup.findConstructor(
+                SignText.class,
+                methodType(void.class, Component[].class, Component[].class, DyeColor.class, boolean.class)
+            );
+            MethodHandle toArray = privateLookup.findStatic(
+                SignProtocol.class,
+                "toComponentArray",
+                methodType(Component[].class, List.class)
+            );
+            return MethodHandles.filterArguments(arrayCtor, 0, toArray, toArray);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Incompatible SignText constructor", e);
+        }
+    }
+
+    private static MethodHandle resolveSetFrontText(
+        MethodHandles.Lookup lookup,
+        Class<?> signTextSlotClass,
+        Object frontSlot
+    ) {
+        if (frontSlot != null) {
+            try {
+                MethodHandle slotMethod = lookup.findVirtual(
+                    SignBlockEntity.class,
+                    "setText",
+                    methodType(void.class, SignText.class, signTextSlotClass)
+                );
+                return MethodHandles.insertArguments(slotMethod, 2, frontSlot);
+            } catch (NoSuchMethodException | IllegalAccessException ignored) {
+            }
+        }
+
+        try {
+            MethodHandle boolMethod = lookup.findVirtual(
+                SignBlockEntity.class,
+                "setText",
+                methodType(boolean.class, SignText.class, boolean.class)
+            );
+            return MethodHandles.insertArguments(boolMethod, 2, true)
+                .asType(methodType(void.class, SignBlockEntity.class, SignText.class));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Incompatible SignBlockEntity.setText", e);
+        }
+    }
+
+    private static MethodHandle resolveOpenSignEditorPacket(
+        MethodHandles.Lookup lookup,
+        Class<?> signTextSlotClass,
+        Object frontSlot
+    ) {
+        if (frontSlot != null) {
+            try {
+                MethodHandle slotCtor = lookup.findConstructor(
+                    ClientboundOpenSignEditorPacket.class,
+                    methodType(void.class, BlockPos.class, signTextSlotClass)
+                );
+                return MethodHandles.insertArguments(slotCtor, 1, frontSlot)
+                    .asType(methodType(Packet.class, BlockPos.class));
+            } catch (NoSuchMethodException | IllegalAccessException ignored) {
+            }
+        }
+
+        try {
+            MethodHandle boolCtor = lookup.findConstructor(
+                ClientboundOpenSignEditorPacket.class,
+                methodType(void.class, BlockPos.class, boolean.class)
+            );
+            return MethodHandles.insertArguments(boolCtor, 1, true)
+                .asType(methodType(Packet.class, BlockPos.class));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Incompatible ClientboundOpenSignEditorPacket constructor", e);
+        }
+    }
+
+    private static MethodHandle resolveSignUpdateLines(
+        MethodHandles.Lookup publicLookup,
+        MethodHandles.Lookup privateLookup
+    ) {
+        try {
+            return publicLookup.findVirtual(
+                ServerboundSignUpdatePacket.class,
+                "lines",
+                methodType(List.class)
+            );
+        } catch (NoSuchMethodException | IllegalAccessException ignored) {
+        }
+
+        try {
+            MethodHandle arrayGetter = publicLookup.findVirtual(
+                ServerboundSignUpdatePacket.class,
+                "getLines",
+                methodType(String[].class)
+            );
+            MethodHandle toList = privateLookup.findStatic(
+                SignProtocol.class,
+                "toLineList",
+                methodType(List.class, String[].class)
+            );
+            return MethodHandles.filterReturnValue(arrayGetter, toList);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Incompatible ServerboundSignUpdatePacket lines accessor", e);
+        }
+    }
+
+    private static MethodHandle findGetterVariant(
+        MethodHandles.Lookup lookup,
+        Class<?> targetClass,
+        Class<?> returnType,
+        String... names
+    ) {
+        MethodType type = methodType(returnType);
+        for (String name : names) {
+            try {
+                return lookup.findVirtual(targetClass, name, type);
+            } catch (NoSuchMethodException | IllegalAccessException ignored) {
+            }
+        }
+        throw new IllegalStateException(
+            "Incompatible " + targetClass.getSimpleName() + ": missing " + Arrays.toString(names)
+        );
+    }
+
+    @SuppressWarnings("unused")
+    private static Component[] toComponentArray(List<Component> lines) {
+        return lines.toArray(Component[]::new);
+    }
+
+    @SuppressWarnings("unused")
+    private static List<String> toLineList(String[] lines) {
+        
+        // preserve nullable elements just in case
+        return lines == null ? null : Arrays.asList(lines);
+    }
+
+    private static RuntimeException propagate(Throwable t) {
+        if (t instanceof RuntimeException re) {
+            return re;
+        }
+        if (t instanceof Error err) {
+            throw err;
+        }
+
+        return new IllegalStateException(t);
+    }
+}

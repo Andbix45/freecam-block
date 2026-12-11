@@ -25,11 +25,13 @@ final class ProbeManager implements Listener {
 
     private final Plugin plugin;
     private final ProbeConfig config;
+    private final SignProtocol protocol;
     private final Map<UUID, ActiveCheck> activeChecks = new ConcurrentHashMap<>();
 
-    ProbeManager(Plugin plugin, ProbeConfig config) {
+    ProbeManager(Plugin plugin, ProbeConfig config, SignProtocol protocol) {
         this.plugin = plugin;
         this.config = config;
+        this.protocol = protocol;
     }
 
     void shutdown() {
@@ -56,7 +58,7 @@ final class ProbeManager implements Listener {
     private void startCheck(Player player) {
         cancelCheck(player);
 
-        SignProbe probe = new SignProbe(player, config.signatureLines(), this::onProbeResponse);
+        SignProbe probe = new SignProbe(player, config.signatureLines(), protocol, this::onProbeResponse);
         ScheduledTask timeout = player.getScheduler().runDelayed(
             plugin,
             task -> endCheck(probe, true),

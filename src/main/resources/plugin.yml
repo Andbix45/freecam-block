@@ -1,7 +1,7 @@
 name: FreecamBlock
 version: 0.1.0
 main: dev.andbix.freecamblock.FreecamBlock
-api-version: '26.3'
+api-version: '1.21.5'
 folia-supported: true
 author: Andbix
 website: https://andbix.dev
