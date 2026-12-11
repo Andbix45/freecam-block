@@ -14,11 +14,88 @@
 Freecam Block uses the sign translation vulnerability ([MC-265322](https://wurst.wiki/sign_translation_vulnerability)) to detect and kick players using freecam mods before they join the server, without unnecessary bloat or performance heavy mechanics.
 </div>
 
+<p align="center">
+  <img width="600" src="https://github.com/user-attachments/assets/72166145-9fd5-479d-9f5d-d58faba1edc4" alt="Freecam Block demonstration">
+  <div align="center"><b>Supports Minecraft 1.21.5 – 26.3</b></div>
+</p>
+
+
 ---
 
 <p align="center">
-  <img width="480" src="https://github.com/user-attachments/assets/72166145-9fd5-479d-9f5d-d58faba1edc4" alt="Freecam Block demonstration">
+  <img width=auto height="30" alt="Features Logo Image" src="https://github.com/user-attachments/assets/d1d05ce2-749d-4628-920b-a32c6e8ccc3f" />
 </p>
+
+- Fully server side detection.
+- Detects and kicks players immediately upon joining.
+- Supports multiple freecam mods.
+- No external dependencies.
+- Compatible with Paper, Folia and Paper forks.
+
+---
+
+<p align="center">
+  <img width="auto" height="30" alt="Supported Mods Title" src="https://github.com/user-attachments/assets/97e8805c-0ff2-4bff-b3b1-d30bc8837b7a" />
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center" width="90">
+      <a href="https://modrinth.com/mod/freecam">
+        <img src="https://cdn.modrinth.com/data/XeEZ3fK2/9529a900a2aa6ed56c1b3167f165bac91b3acd6e.png" width="48"><br>
+        <b>Freecam</b>
+      </a>
+    </td>
+    <td align="center" width="90">
+      <a href="https://modrinth.com/mod/easy-freecam">
+        <img src="https://cdn.modrinth.com/data/CHn2cb7p/ae9fc3b116f448e1bf107f1bc6e6c89728cfa670.png" width="48"><br>
+        <b>Easy Freecam</b>
+      </a>
+    </td>
+    <td align="center" width="90">
+      <a href="https://modrinth.com/mod/freecam-by-zergatul">
+        <img src="https://cdn.modrinth.com/data/n50wKSgO/725618ede5dd8001dfa67cd7d63b8dbd8523ca12.png" width="48"><br>
+        <b>Zergatul's Freecam</b>
+      </a>
+    </td>
+    <td align="center" width="90">
+      <a href="https://modrinth.com/mod/cameratweaks">
+        <img src="https://media.forgecdn.net/avatars/thumbnails/1258/755/64/64/638819747180709514.png" width="48"><br>
+        <b>Camera Tweaks</b>
+      </a>
+    </td>
+    <td align="center" width="90">
+      <a href="https://modrinth.com/mod/legacyfreecam">
+        <img src="https://cdn.modrinth.com/data/tWqI1yhH/4306a001dc58124dd6a7c0f4f002661e29bc2de8_96.webp" width="48"><br>
+        <b>Legacy Freecam</b>
+      </a>
+    </td>
+  </tr>
+</table>
+
+---
+
+<p align="center">
+  <img width=auto height="30" alt="Configuration Title Image" src="https://github.com/user-attachments/assets/310e2677-fc7e-4b48-9bea-43711c57ed17" />
+</p>
+
+Each mod can be individually enabled or disabled in `config.yml`.
+
+The kick message supports MiniMessage formatting and the `<mod>` placeholder.
+  
+```yaml
+# Enable or disable detection of individual freecam mods.
+detection:
+  freecam: true
+  easy-freecam: true
+  zergatul-freecam: true
+  camera-tweaks: true
+  legacy-freecam: true
+
+# The message shown when a prohibited mod is detected.
+kick-message: '<red>The <white><mod></white> mod is not permitted on this server.<newline>Please remove it and join again.</red>'
+```
+---
 
 <div align="center">
   Open source · Licensed <a href="LICENSE">MIT-0</a>
