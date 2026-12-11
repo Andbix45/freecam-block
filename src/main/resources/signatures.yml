@@ -1,18 +1,52 @@
 # Freecam 1.6.0
-translation-key: key.freecam.toggle
-translations:
-  - "تبديل فري كام"            # ar
-  - "Freecam Umschalten"       # de
-  - "Toggle Freecam"           # en
-  - "Alternar Freecam"         # es / pt
-  - "استفاده از فری کم"        # fa
-  - "Basculer la caméra libre" # fr
-  - "Attiva/Disattiva la freecam" # it
-  - "Freecamの切り替え"         # ja
-  - "Włącz/Wyłącz Freecam"     # pl
-  - "Переключить Freecam"      # ru
-  - "Växla till Freecam"       # sv
-  - "Freecam Aç/Kapa"          # tr
-  - "Перемкнути Freecam"       # uk
-  - "切换自由视角(Freecam)"      # zh_cn
-  - "切換 Freecam"              # zh_tw
+freecam:
+  name: "Freecam"
+  translation-key: modmenu.descriptionTranslation.freecam
+  translations:
+    - "فري كام مود قابل للتخصيص."                          # ar_SA
+    - "Eine stark anpassbare freecam mod"                 # de_DE
+    - "A highly customizable freecam mod."                # en_US
+    - "Un mod de cámara libre altamenta personalizable."  # es_MX
+    - "یک ماد فری کم با قابلیت شخصی\u200cسازی بالا."       # fa_IR
+    - "Un mod Freecam hautement personnalisable."         # fr_FR
+    - "Un freecam altamente personalizzabile mod."        # it_IT
+    - "高度にカスタマイズ可能なフリーカムモッド。"            # ja_JP
+    - "Wysoce konfigurowalny mod freecam."                # pl_PL
+    - "Um mod de câmera livre altamente personalizável."  # pt_BR
+    - "Um mod de câmara livre altamente personalizável."  # pt_PT
+    - "Высоконастраиваемый мод Freecam."                  # ru_RU
+    - "En mycket anpassningsbar freecam mod."             # sv_SE
+    - "Son derece özelleştirilebilir bir freecam modu."   # tr_TR
+    - "Мод Freecam з гнучкими можливостями налаштування." # uk_UA
+    - "一款高度可定制的自由视角模组。"                       # zh_CN
+    - "一個高度可自訂的自由視角模組。"                       # zh_TW
+
+# Easy Freecam 3.0
+easy-freecam:
+  name: "Easy Freecam"
+  translation-key: screen.easy-freecam.config
+  translations:
+    - "Easy Freecam"                                      # en_us
+
+# Zergatul's Freecam 2.3.6
+zergatul-freecam:
+  name: "Zergatul's Freecam"
+  translation-key: key.zergatul.freecam.toggle
+  translations:
+    - "Toggle Free Cam"                                   # en_us
+    - "切换自由视角"                                       # zh_cn
+
+# Camera Tweaks 1.11.2
+camera-tweaks:
+  name: "Camera Tweaks"
+  translation-key: category.cameratweaks.cameratweaks
+  translations:
+    - "Camera Tweaks"                                     # en_us
+
+# Legacy Freecam 2.0.0
+legacy-freecam:
+  name: "Legacy Freecam"
+  translation-key: legacyfreecam.policy.optional
+  translations:
+    - "Servers can disable this option."                  # en_us
+    - "Сервер может запретить эту настройку."             # ru_ru

@@ -6,7 +6,9 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPromise;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.NoSuchElementException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.HandlerNames;
@@ -27,43 +29,46 @@ import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.World;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.entity.Player;
 
 final class SignProbe extends ChannelDuplexHandler {
 
     @FunctionalInterface
     interface ResponseHandler {
-        void onResponse(SignProbe probe, boolean modDetected);
+        void onResponse(SignProbe probe, ModSignature detectedMod);
     }
 
-    private static final String HANDLER_NAME = "freecamblock";
-    private static final BlockState SIGN = Blocks.OAK_SIGN.defaultBlockState();
+    private static final AtomicLong PROBE_IDS = new AtomicLong();
 
+    private final Player bukkitPlayer;
     private final ServerPlayer player;
     private final ServerLevel level;
     private final BlockPos signPos;
-    private final ModSignature signature;
+    private final SignPayload payload;
     private final ResponseHandler responseHandler;
     private final Channel channel;
-
-    private final String fallback = randomText();
-    private final String marker = randomText();
+    private final String handlerName;
     private final List<Packet<?>> probePackets;
 
-    private boolean probeSent;
-    private boolean finished;
+    private final AtomicBoolean finished = new AtomicBoolean();
 
-    SignProbe(ServerPlayer player, BlockPos signPos, ModSignature signature, ResponseHandler responseHandler) {
-        this.player = player;
+    private boolean probeSent;
+
+    SignProbe(Player bukkitPlayer, List<List<ModSignature>> signatureLines, ResponseHandler responseHandler) {
+        this.bukkitPlayer = bukkitPlayer;
+        this.player = ((CraftPlayer) bukkitPlayer).getHandle();
         this.level = player.level();
-        this.signPos = signPos;
-        this.signature = signature;
+        this.signPos = selectSignPos(player);
+        this.payload = SignPayload.create(signatureLines);
         this.responseHandler = responseHandler;
         this.channel = player.connection.connection.channel;
+        this.handlerName = "freecamblock-" + PROBE_IDS.incrementAndGet();
         this.probePackets = buildProbePackets();
     }
 
-    ServerPlayer player() {
-        return player;
+    Player bukkitPlayer() {
+        return bukkitPlayer;
     }
 
     World world() {
@@ -79,25 +84,40 @@ final class SignProbe extends ChannelDuplexHandler {
     }
 
     boolean attach() {
-        if (!channel.isActive() || channel.pipeline().get(HandlerNames.PACKET_HANDLER) == null) {
+        if (!channel.isActive() || finished.get()) {
             return false;
         }
 
-        channel.pipeline().addBefore(HandlerNames.PACKET_HANDLER, HANDLER_NAME, this);
+        try {
+            channel.pipeline().addBefore(HandlerNames.PACKET_HANDLER, handlerName, this);
+        } catch (NoSuchElementException ignored) {
+            return false;
+        }
         return true;
     }
 
+    void sendIfPending() {
+        channel.eventLoop().execute(() -> {
+            if (!probeSent && !finished.get() && channel.isActive()) {
+                probeSent = true;
+                sendPackets(probePackets);
+            }
+        });
+    }
+
     void stop() {
+        finished.set(true);
         stopWithPackets(List.of());
     }
 
     void stopAndRestore() {
+        finished.set(true);
         stopWithPackets(buildRestorePackets());
     }
 
     void stopAndScheduleRestore(Runnable restoreScheduler) {
+        finished.set(true);
         channel.eventLoop().execute(() -> {
-            finished = true;
             removeFromPipeline();
             if (probeSent && channel.isActive()) {
                 restoreScheduler.run();
@@ -122,7 +142,7 @@ final class SignProbe extends ChannelDuplexHandler {
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) {
         ctx.write(msg, promise);
 
-        if (!probeSent && !finished && isSignChunk(msg)) {
+        if (!probeSent && !finished.get() && isSignChunk(msg)) {
             probeSent = true;
             probePackets.forEach(packet -> ctx.write(packet, ctx.voidPromise()));
             ctx.flush();
@@ -131,9 +151,14 @@ final class SignProbe extends ChannelDuplexHandler {
 
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) {
-        if (probeSent && !finished && msg instanceof ServerboundSignUpdatePacket reply && reply.pos().equals(signPos)) {
-            finished = true;
-            responseHandler.onResponse(this, containsModTranslation(reply));
+        if (probeSent
+            && !finished.get()
+            && msg instanceof ServerboundSignUpdatePacket reply
+            && reply.pos().equals(signPos)
+            && finished.compareAndSet(false, true)) {
+            removeFromPipeline();
+            ModSignature detectedMod = payload.matchResponse(reply.lines());
+            responseHandler.onResponse(this, detectedMod);
             return;
         }
         ctx.fireChannelRead(msg);
@@ -141,7 +166,6 @@ final class SignProbe extends ChannelDuplexHandler {
 
     private void stopWithPackets(List<Packet<?>> restorePackets) {
         channel.eventLoop().execute(() -> {
-            finished = true;
             if (probeSent && channel.isActive() && !restorePackets.isEmpty()) {
                 sendPackets(restorePackets);
             }
@@ -166,35 +190,23 @@ final class SignProbe extends ChannelDuplexHandler {
             && chunk.z() == chunkZ();
     }
 
-    private boolean containsModTranslation(ServerboundSignUpdatePacket reply) {
-        return signature.matchesSignResponse(reply.lines(), marker);
-    }
-
     private List<Packet<?>> buildProbePackets() {
-        SignBlockEntity sign = new SignBlockEntity(signPos, SIGN);
-        sign.setText(buildSignText(), SignTextSlot.FRONT);
+        BlockState signState = Blocks.OAK_SIGN.defaultBlockState();
+        SignBlockEntity sign = new SignBlockEntity(signPos, signState);
+        List<Component> lines = payload.buildSignLines();
+        sign.setText(new SignText(lines, lines, DyeColor.BLACK, false), SignTextSlot.FRONT);
         sign.setLevel(level);
 
         return List.of(
-            new ClientboundBlockUpdatePacket(signPos, SIGN),
+            new ClientboundBlockUpdatePacket(signPos, signState),
             sign.getUpdatePacket(),
             new ClientboundOpenSignEditorPacket(signPos, SignTextSlot.FRONT),
             new ClientboundContainerClosePacket(0)
         );
     }
 
-    private SignText buildSignText() {
-        List<Component> lines = List.of(
-            Component.translatableWithFallback(signature.translationKey(), fallback),
-            Component.literal(marker),
-            Component.empty(),
-            Component.empty()
-        );
-        return new SignText(lines, lines, DyeColor.BLACK, false);
-    }
-
     private List<Packet<?>> buildRestorePackets() {
-        boolean canRestore = player.getBukkitEntity().isOnline()
+        boolean canRestore = bukkitPlayer.isOnline()
             && player.level() == level
             && level.hasChunkAt(signPos);
         if (!canRestore) {
@@ -211,7 +223,19 @@ final class SignProbe extends ChannelDuplexHandler {
         return packets;
     }
 
-    private static String randomText() {
-        return Long.toHexString(ThreadLocalRandom.current().nextLong());
+    private static BlockPos selectSignPos(ServerPlayer player) {
+        BlockPos pos = player.blockPosition();
+        BlockPos below = pos.below(2);
+        if (!player.level().isOutsideBuildHeight(below)) {
+            return below;
+        }
+
+        BlockPos above = pos.above(2);
+        if (!player.level().isOutsideBuildHeight(above)) {
+            return above;
+        }
+
+        int clampedY = Math.clamp(pos.getY(), player.level().getMinY(), player.level().getMaxY());
+        return new BlockPos(pos.getX(), clampedY, pos.getZ());
     }
 }
