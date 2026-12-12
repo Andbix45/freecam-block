@@ -6,6 +6,9 @@ detection:
   camera-tweaks: true
   legacy-freecam: true
 
+# Bypass detection for Bedrock players whose username starts with this prefix (set to "" to disable).
+bedrock-prefix: "."
+
 # The message shown when a prohibited mod is detected.
 kick-message: '<red>The <white><mod></white> mod is not permitted on this server.<newline>Please remove it and join again.</red>'
 

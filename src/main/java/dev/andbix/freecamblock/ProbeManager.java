@@ -56,6 +56,10 @@ final class ProbeManager implements Listener {
     }
 
     private void startCheck(Player player) {
+        if (config.isBedrockPlayer(player.getName())) {
+            return;
+        }
+
         cancelCheck(player);
 
         SignProbe probe = new SignProbe(player, config.signatureLines(), protocol, this::onProbeResponse);

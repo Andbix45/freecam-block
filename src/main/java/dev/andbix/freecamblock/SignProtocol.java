@@ -34,7 +34,8 @@ import org.bukkit.craftbukkit.entity.CraftPlayer;
 import static java.lang.invoke.MethodType.methodType;
 
 
-// Resolves and caches version specific NMS Methodhandles at startup.
+// Resolves and caches version specific NMS method handles.
+
 record SignProtocol(
     MethodHandle createSignText,
     MethodHandle setFrontText,

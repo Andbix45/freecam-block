@@ -81,6 +81,8 @@ Freecam Block uses the sign translation vulnerability ([MC-265322](https://wurst
 
 Each mod can be individually enabled or disabled in `config.yml`.
 
+Players whose username starts with `bedrock-prefix` bypass freecam detection. Set it to `""` to disable the bypass.
+
 The kick message supports MiniMessage formatting and the `<mod>` placeholder.
   
 ```yaml
@@ -91,6 +93,9 @@ detection:
   zergatul-freecam: true
   camera-tweaks: true
   legacy-freecam: true
+
+# Bypass detection for Bedrock players whose username starts with this prefix (set to "" to disable).
+bedrock-prefix: "."
 
 # The message shown when a prohibited mod is detected.
 kick-message: '<red>The <white><mod></white> mod is not permitted on this server.<newline>Please remove it and join again.</red>'

@@ -8,16 +8,18 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.configuration.ConfigurationSection;
 
-record ProbeConfig(List<List<ModSignature>> signatureLines, Map<String, Component> kickMessages) {
+record ProbeConfig(List<List<ModSignature>> signatureLines, Map<String, Component> kickMessages, String bedrockPrefix) {
 
     static final String DEFAULT_KICK_MESSAGE =
         "<red>The <white><mod></white> mod is not permitted on this server.<newline>Please remove it and join again.</red>";
+    static final String DEFAULT_BEDROCK_PREFIX = ".";
 
-    static final ProbeConfig EMPTY = new ProbeConfig(List.of(), Map.of());
+    static final ProbeConfig EMPTY = new ProbeConfig(List.of(), Map.of(), "");
 
     ProbeConfig {
         signatureLines = signatureLines.stream().map(List::copyOf).toList();
         kickMessages = Map.copyOf(kickMessages);
+        bedrockPrefix = bedrockPrefix == null ? "" : bedrockPrefix;
     }
 
     static ProbeConfig load(List<ModSignature> allSignatures, ConfigurationSection config) {
@@ -36,11 +38,16 @@ record ProbeConfig(List<List<ModSignature>> signatureLines, Map<String, Componen
             messages.put(signature.id(), formatKickMessage(kickTemplate, signature.displayName()));
         }
 
-        return new ProbeConfig(SignPayload.partitionLines(enabled), messages);
+        String bedrockPrefix = config.getString("bedrock-prefix", DEFAULT_BEDROCK_PREFIX);
+        return new ProbeConfig(SignPayload.partitionLines(enabled), messages, bedrockPrefix);
     }
 
     boolean isEmpty() {
         return signatureLines.stream().allMatch(List::isEmpty);
+    }
+
+    boolean isBedrockPlayer(String username) {
+        return !bedrockPrefix.isEmpty() && username != null && username.startsWith(bedrockPrefix);
     }
 
     Component kickMessage(ModSignature signature) {
