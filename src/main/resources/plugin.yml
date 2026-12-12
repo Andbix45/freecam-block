@@ -1,5 +1,5 @@
 name: FreecamBlock
-version: 0.1.0
+version: '${version}'
 main: dev.andbix.freecamblock.FreecamBlock
 api-version: '1.21.5'
 folia-supported: true
