@@ -17,7 +17,7 @@ Freecam Block uses the sign translation vulnerability ([MC-265322](https://wurst
 <p align="center">
   <img width="600" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/demo.webp" alt="Freecam Block Demo">
 </p>
-<div align="center"><b>Supports Minecraft 1.21.5 – 26.3</b></div>
+<div align="center"><b>Supports Minecraft 1.21.5 – 26.4</b></div>
 
 ---
 

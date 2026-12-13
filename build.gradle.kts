@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "dev.andbix"
-version = "0.1.0"
+version = "0.1.1"
 
 repositories {
     mavenCentral()
@@ -15,7 +15,7 @@ repositories {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.3.build.263-stable")
+    paperweight.paperDevBundle("26.4.build.65-alpha")
 }
 
 paperweight.reobfArtifactConfiguration = ReobfArtifactConfiguration.MOJANG_PRODUCTION
