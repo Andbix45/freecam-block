@@ -1,6 +1,6 @@
 <div align="center">
   
-<img width=auto height="90" alt="image" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/Logo.png" />
+<img height="90" alt="Freecam Block" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/Logo.png" />
 
 **A lightweight, fully server-side freecam detection Minecraft plugin.**
 
@@ -15,15 +15,14 @@ Freecam Block uses the sign translation vulnerability ([MC-265322](https://wurst
 </div>
 
 <p align="center">
-  <img width="600" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/demo.webp">
-  <div align="center"><b>Supports Minecraft 1.21.5 – 26.3</b></div>
+  <img width="600" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/demo.webp" alt="Freecam Block Demo">
 </p>
-
+<div align="center"><b>Supports Minecraft 1.21.5 – 26.3</b></div>
 
 ---
 
 <p align="center">
-  <img width=auto height="30" alt="Features Logo Image" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/headers/features.png" />
+  <img height="30" alt="Features Logo Image" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/headers/features.png" />
 </p>
 
 - Fully server side detection.
@@ -35,48 +34,51 @@ Freecam Block uses the sign translation vulnerability ([MC-265322](https://wurst
 ---
 
 <p align="center">
-  <img width="auto" height="30" alt="Supported Mods Title" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/headers/supported-mods.png" />
+  <img height="30" alt="Supported Mods Title" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/headers/supported-mods.png" />
 </p>
 
 <table align="center">
   <tr>
     <td align="center" width="90">
       <a href="https://modrinth.com/mod/freecam">
-        <img src="https://cdn.modrinth.com/data/XeEZ3fK2/9529a900a2aa6ed56c1b3167f165bac91b3acd6e.png" width="48"><br>
+        <img src="https://cdn.modrinth.com/data/XeEZ3fK2/9529a900a2aa6ed56c1b3167f165bac91b3acd6e.png" width="48" alt="Freecam"><br>
         <b>Freecam</b>
       </a>
     </td>
     <td align="center" width="90">
       <a href="https://modrinth.com/mod/easy-freecam">
-        <img src="https://cdn.modrinth.com/data/CHn2cb7p/ae9fc3b116f448e1bf107f1bc6e6c89728cfa670.png" width="48"><br>
+        <img src="https://cdn.modrinth.com/data/CHn2cb7p/ae9fc3b116f448e1bf107f1bc6e6c89728cfa670.png" width="48" alt="Easy Freecam"><br>
         <b>Easy Freecam</b>
       </a>
     </td>
     <td align="center" width="90">
       <a href="https://modrinth.com/mod/freecam-by-zergatul">
-        <img src="https://cdn.modrinth.com/data/n50wKSgO/725618ede5dd8001dfa67cd7d63b8dbd8523ca12.png" width="48"><br>
+        <img src="https://cdn.modrinth.com/data/n50wKSgO/725618ede5dd8001dfa67cd7d63b8dbd8523ca12.png" width="48" alt="Zergatul's Freecam"><br>
         <b>Zergatul's Freecam</b>
       </a>
     </td>
     <td align="center" width="90">
       <a href="https://modrinth.com/mod/cameratweaks">
-        <img src="https://media.forgecdn.net/avatars/thumbnails/1258/755/64/64/638819747180709514.png" width="48"><br>
+        <img src="https://media.forgecdn.net/avatars/thumbnails/1258/755/64/64/638819747180709514.png" width="48" alt="Camera Tweaks"><br>
         <b>Camera Tweaks</b>
       </a>
     </td>
     <td align="center" width="90">
       <a href="https://modrinth.com/mod/legacyfreecam">
-        <img src="https://cdn.modrinth.com/data/tWqI1yhH/4306a001dc58124dd6a7c0f4f002661e29bc2de8_96.webp" width="48"><br>
+        <img src="https://cdn.modrinth.com/data/tWqI1yhH/4306a001dc58124dd6a7c0f4f002661e29bc2de8_96.webp" width="48" alt="Legacy Freecam"><br>
         <b>Legacy Freecam</b>
       </a>
     </td>
   </tr>
 </table>
 
+> [!NOTE]
+> Freecam Block detects supported freecam mods. It is not designed to prevent every possible freecam implementation. There are mods specifically designed to bypass this method.
+
 ---
 
 <p align="center">
-  <img width=auto height="30" alt="Configuration Title Image" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/headers/configuration.png" />
+  <img height="30" alt="Configuration Title Image" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/headers/configuration.png" />
 </p>
 
 Each mod can be individually enabled or disabled in `config.yml`.
@@ -103,5 +105,5 @@ kick-message: '<red>The <white><mod></white> mod is not permitted on this server
 ---
 
 <div align="center">
-  Open source · Licensed <a href="LICENSE">MIT-0</a>
+  Open source · Licensed under <a href="LICENSE">MIT-0</a>
 </div>
