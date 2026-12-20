@@ -1,12 +1,9 @@
 package dev.andbix.freecamblock;
 
-import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.kyori.adventure.text.Component;
-import org.bukkit.Chunk;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -21,17 +18,19 @@ final class ProbeManager implements Listener {
 
     private static final long TIMEOUT_TICKS = 10 * 20L;
 
-    private record ActiveCheck(SignProbe probe, ScheduledTask timeout) {}
+    private record ActiveCheck(SignProbe probe, ServerPlatform.TaskHandle timeout) {}
 
     private final Plugin plugin;
     private final ProbeConfig config;
     private final SignProtocol protocol;
+    private final ServerPlatform platform;
     private final Map<UUID, ActiveCheck> activeChecks = new ConcurrentHashMap<>();
 
-    ProbeManager(Plugin plugin, ProbeConfig config, SignProtocol protocol) {
+    ProbeManager(Plugin plugin, ProbeConfig config, SignProtocol protocol, ServerPlatform platform) {
         this.plugin = plugin;
         this.config = config;
         this.protocol = protocol;
+        this.platform = platform;
     }
 
     void shutdown() {
@@ -63,9 +62,9 @@ final class ProbeManager implements Listener {
         cancelCheck(player);
 
         SignProbe probe = new SignProbe(player, config.signatureLines(), protocol, this::onProbeResponse);
-        ScheduledTask timeout = player.getScheduler().runDelayed(
-            plugin,
-            task -> endCheck(probe, true),
+        ServerPlatform.TaskHandle timeout = platform.runDelayed(
+            player,
+            () -> endCheck(probe, true),
             () -> endCheck(probe, false),
             TIMEOUT_TICKS
         );
@@ -79,7 +78,7 @@ final class ProbeManager implements Listener {
             return;
         }
 
-        if (player.isChunkSent(Chunk.getChunkKey(probe.chunkX(), probe.chunkZ()))) {
+        if (platform.isChunkSent(player, probe.chunkX(), probe.chunkZ())) {
             probe.sendIfPending();
         }
     }
@@ -107,7 +106,7 @@ final class ProbeManager implements Listener {
     private void stopProbe(SignProbe probe, boolean restore) {
         if (!restore) {
             probe.stop();
-        } else if (plugin.getServer().isOwnedByCurrentRegion(probe.world(), probe.chunkX(), probe.chunkZ())) {
+        } else if (platform.isRegionOwned(probe.world(), probe.chunkX(), probe.chunkZ())) {
             probe.stopAndRestore();
         } else if (plugin.isEnabled()) {
             probe.stopAndScheduleRestore(() -> scheduleRestore(probe));
@@ -122,15 +121,9 @@ final class ProbeManager implements Listener {
         }
 
         try {
-            plugin.getServer().getRegionScheduler().execute(
-                plugin,
-                probe.world(),
-                probe.chunkX(),
-                probe.chunkZ(),
-                probe::restore
-            );
+            platform.executeAtChunk(probe.world(), probe.chunkX(), probe.chunkZ(), probe::restore);
         } catch (IllegalPluginAccessException ignored) {
-            
+
         }
     }
 
@@ -143,9 +136,9 @@ final class ProbeManager implements Listener {
         Player player = probe.bukkitPlayer();
         boolean detected = detectedMod != null;
         try {
-            ScheduledTask task = player.getScheduler().run(
-                plugin,
-                ignored -> {
+            ServerPlatform.TaskHandle task = platform.run(
+                player,
+                () -> {
                     if (endCheck(probe, !detected) && detected) {
                         kick(player, detectedMod);
                     }
@@ -162,9 +155,9 @@ final class ProbeManager implements Listener {
 
     private void kick(Player player, ModSignature detectedMod) {
         if (player.isOnline()) {
-            Component message = config.kickMessage(detectedMod);
-            if (message != null) {
-                player.kick(message);
+            ServerPlatform.KickAction kick = config.kickAction(detectedMod);
+            if (kick != null) {
+                kick.kick(player);
             }
         }
     }

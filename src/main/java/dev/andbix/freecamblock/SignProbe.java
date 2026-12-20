@@ -11,7 +11,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.network.HandlerNames;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -26,7 +25,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.World;
-import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
 final class SignProbe extends ChannelDuplexHandler {
@@ -36,9 +34,11 @@ final class SignProbe extends ChannelDuplexHandler {
         void onResponse(SignProbe probe, ModSignature detectedMod);
     }
 
+    private static final String PACKET_HANDLER = "packet_handler";
     private static final AtomicLong PROBE_IDS = new AtomicLong();
 
     private final Player bukkitPlayer;
+    private final World world;
     private final ServerPlayer player;
     private final Level level;
     private final BlockPos signPos;
@@ -60,13 +60,14 @@ final class SignProbe extends ChannelDuplexHandler {
         ResponseHandler responseHandler
     ) {
         this.bukkitPlayer = bukkitPlayer;
-        this.player = ((CraftPlayer) bukkitPlayer).getHandle();
+        this.world = bukkitPlayer.getWorld();
+        this.player = protocol.handle(bukkitPlayer);
         this.level = playerLevel(player);
         this.signPos = selectSignPos(player, level);
         this.payload = SignPayload.create(signatureLines);
         this.protocol = protocol;
         this.responseHandler = responseHandler;
-        this.channel = player.connection.connection.channel;
+        this.channel = protocol.channel(player);
         this.handlerName = "freecamblock-" + PROBE_IDS.incrementAndGet();
         this.probePackets = buildProbePackets();
     }
@@ -76,7 +77,7 @@ final class SignProbe extends ChannelDuplexHandler {
     }
 
     World world() {
-        return level.getWorld();
+        return world;
     }
 
     int chunkX() {
@@ -93,7 +94,7 @@ final class SignProbe extends ChannelDuplexHandler {
         }
 
         try {
-            channel.pipeline().addBefore(HandlerNames.PACKET_HANDLER, handlerName, this);
+            channel.pipeline().addBefore(PACKET_HANDLER, handlerName, this);
         } catch (NoSuchElementException ignored) {
             return false;
         }

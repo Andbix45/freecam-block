@@ -22,17 +22,18 @@ public final class FreecamBlock extends JavaPlugin {
         try {
             protocol = SignProtocol.resolve();
         } catch (Throwable t) {
-            getLogger().severe("Incompatible Paper/Minecraft version (" + getServer().getVersion() + "): " + t.getMessage());
+            getLogger().severe("Incompatible server/Minecraft version (" + getServer().getVersion() + "): " + t.getMessage());
             throw new IllegalStateException("FreecamBlock is not compatible with this server version.", t);
         }
 
-        ProbeConfig config = ProbeConfig.load(loadSignatures(), getConfig());
+        ServerPlatform platform = ServerPlatform.detect(this, protocol);
+        ProbeConfig config = ProbeConfig.load(loadSignatures(), getConfig(), platform);
         if (config.isEmpty()) {
             getLogger().info("No mod detections are enabled.");
             return;
         }
 
-        probeManager = new ProbeManager(this, config, protocol);
+        probeManager = new ProbeManager(this, config, protocol, platform);
         getServer().getPluginManager().registerEvents(probeManager, this);
     }
 
