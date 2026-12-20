@@ -2,16 +2,18 @@
   
 <img height="90" alt="Freecam Block" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/Logo.png" />
 
-**A lightweight, fully server-side freecam detection Minecraft plugin.**
+**A lightweight, fully server-side anti freecam Minecraft plugin.**
 
 <p align="center">
-  <img width="11.0406%" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/platform-badges/Paper.svg" alt="Paper">
-  <img width="12.3096%" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/platform-badges/Purpur.svg" alt="Purpur">
-  <img width="15.9898%" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/platform-badges/Pufferfish.svg" alt="Pufferfish">
-  <img width="10.6599%" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/platform-badges/Folia.svg" alt="Folia">
+  <img width="12.2093%" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/platform-badges/Bukkit.svg" alt="Bukkit">
+  <img width="12.2093%" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/platform-badges/Spigot.svg" alt="Spigot">
+  <img width="11.4341%" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/platform-badges/Paper.svg" alt="Paper">
+  <img width="12.5969%" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/platform-badges/Purpur.svg" alt="Purpur">
+  <img width="15.6977%" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/platform-badges/Pufferfish.svg" alt="Pufferfish">
+  <img width="10.2713%" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/platform-badges/Folia.svg" alt="Folia">
 </p>
 
-Freecam Block uses the sign translation vulnerability ([MC-265322](https://wurst.wiki/sign_translation_vulnerability)) to detect and kick players using freecam mods before they join the server, without unnecessary bloat or performance heavy mechanics.
+Freecam Block is a lightweight anti-freecam plugin that uses the sign translation vulnerability ([MC-265322](https://wurst.wiki/sign_translation_vulnerability)) to kick players using freecam mods before they join the server, allowing server owners to ban freecam.
 </div>
 
 <p align="center">
@@ -29,7 +31,7 @@ Freecam Block uses the sign translation vulnerability ([MC-265322](https://wurst
 - Detects and kicks players immediately upon joining.
 - Supports multiple freecam mods.
 - No external dependencies.
-- Compatible with Paper, Folia and Paper forks.
+- Compatible with Bukkit, Spigot, Paper, Folia and Paper forks.
 
 ---
 
