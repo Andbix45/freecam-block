@@ -33,7 +33,9 @@ jobs:
             exit 1
           fi
 
-          jq -Rs '{body: .}' README.md | curl --fail-with-body -sS -X PATCH \
+          sed -E '/^>[[:space:]]*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][[:space:]]*$/d' README.md \
+            | jq -Rs '{body: .}' \
+            | curl --fail-with-body -sS -X PATCH \
             "https://api.modrinth.com/v2/project/${MODRINTH_PROJECT_ID}" \
             -H "Authorization: ${MODRINTH_TOKEN}" \
             -H "User-Agent: ${GITHUB_REPOSITORY} (github-actions)" \
