@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "dev.andbix"
-version = "0.2.0"
+version = "0.2.1"
 
 repositories {
     mavenCentral()
@@ -15,7 +15,7 @@ repositories {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.4.build.65-alpha")
+    paperweight.paperDevBundle("26.4.1.build.85-alpha")
 }
 
 paperweight.reobfArtifactConfiguration = ReobfArtifactConfiguration.MOJANG_PRODUCTION
@@ -37,4 +37,10 @@ tasks.processResources {
 
 configurations.compileClasspath {
     attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+}
+
+tasks.jar {
+    from("LICENSE") {
+        into("META-INF")
+    }
 }

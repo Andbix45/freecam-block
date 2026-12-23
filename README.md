@@ -19,7 +19,7 @@ Freecam Block is a lightweight anti-freecam plugin that uses the sign translatio
 <p align="center">
   <img width="600" src="https://raw.githubusercontent.com/Andbix45/freecam-block/assets/demo.webp" alt="Freecam Block Demo">
 </p>
-<div align="center"><b>Supports Minecraft 1.21.5 – 26.4</b></div>
+<div align="center"><b>Supports Minecraft 1.21.5 – 26.4.1</b></div>
 
 ---
 
