@@ -107,5 +107,6 @@ kick-message: '<red>The <white><mod></white> mod is not permitted on this server
 ---
 
 <div align="center">
-  Open source · Licensed under <a href="LICENSE">MIT-0</a>
+  Source available · Licensed under <a href="https://github.com/Andbix45/freecam-block/blob/main/LICENSE">MRL-1.0</a><br>
+  <sub>Official downloads: <a href="https://modrinth.com/plugin/freecam-block">Modrinth</a> · <a href="https://github.com/Andbix45/freecam-block/releases">GitHub</a></sub>
 </div>
