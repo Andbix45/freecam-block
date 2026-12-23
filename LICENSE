@@ -1,16 +1,104 @@
-MIT No Attribution
+# Modified Redistribution License (MRL-1.0)
 
-Copyright 2026 Andbix
+Copyright (c) 2026 Andbix
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this
-software and associated documentation files (the "Software"), to deal in the Software
-without restriction, including without limitation the rights to use, copy, modify,
-merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so.
+## 1. Definitions
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
-INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
-HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+- **"Software"** means the source code, compiled binaries, documentation, assets, and other materials distributed under this License.
+- **"Derivative"** means any work that incorporates, modifies, extends, or otherwise adapts the Software or a substantial portion of it.
+- **"Redistribution"** means making the Software or a Derivative available to any third party, directly or indirectly, in any form, including source, compiled, or packaged form.
+- **"Copyright Holder"** means Andbix.
+- **"You"** means any person or organization exercising permissions under this License.
+
+## 2. Grant of Rights
+
+Subject to the conditions of this License, You are granted a free, worldwide, non-exclusive permission to:
+
+1. Use and run the Software for any purpose, including personal, educational, research, and commercial purposes.
+2. Copy, modify, adapt, extend, and integrate the Software for private or internal use.
+3. Create, publish, distribute, and sell Derivatives that meet the requirements of Sections 3 through 6.
+
+No payment, registration, or prior authorization is required to exercise these permissions.
+
+## 3. Redistribution Requirements
+
+You may redistribute the Software only as part of a meaningfully modified Derivative. Redistributing, mirroring, rehosting, or repackaging the original Software, or any version that is not meaningfully modified, is prohibited without prior written permission from the Copyright Holder. This applies whether the redistribution is commercial or non-commercial, manual or automated.
+
+A meaningful modification introduces substantive functional changes, improvements, extensions, or other original technical contributions. The following do not, on their own, qualify:
+
+- Recompiling, repackaging, compressing, or obfuscating.
+- Renaming files, variables, classes, packages, or other identifiers.
+- Changing version numbers, metadata, or default configuration.
+- Cosmetic, formatting, or documentation changes.
+- Adding unrelated files, advertisements, installers, or download wrappers.
+- Automated transformations or other superficial changes intended to circumvent this License.
+
+## 4. Attribution
+
+Every permitted redistribution must:
+
+1. Preserve the original copyright and license notices.
+2. Clearly identify the original author and project.
+3. Include a direct link to the original project's official source repository.
+4. Clearly identify and summarize the modifications made.
+
+This attribution must appear prominently in the Derivative's documentation and on every public page from which the Derivative is distributed. It must not be hidden, misleading, or presented in a way that obscures the original authorship.
+
+## 5. Project Identity and Branding
+
+Derivatives must be distributed under a name and branding that clearly distinguish them from official releases of the Software. Where applicable, publicly visible identifiers (such as mod IDs, package names, or namespaces) must also differ from those of the original Software. Such renaming is required but does not by itself constitute a meaningful modification under Section 3.
+
+The original project's name, logos, and branding may be referenced for truthful attribution, compatibility information, or identification of the original work, but must not be used to present a Derivative as an official release.
+
+This License grants no right to imply endorsement, sponsorship, approval, or affiliation by the Copyright Holder.
+
+## 6. License Preservation
+
+Every redistribution must include a complete copy of this License.
+
+Portions of a Derivative that originate from the Software remain subject to this License. You may license your own independently created contributions under separate terms, provided those terms do not remove, override, or circumvent the conditions that apply to the original Software.
+
+Each recipient receives their rights to the original Software directly from the Copyright Holder under this License.
+
+## 7. Permitted Activities
+
+Nothing in this License prohibits You from:
+
+- Submitting contributions, patches, or pull requests to the original project.
+- Sharing standalone patches that do not contain the Software or a substantial portion of it.
+- Publishing reviews, tutorials, technical discussions, or compatibility information.
+- Linking to official download locations, provided the Software is not rehosted.
+
+## 8. Additional Permissions
+
+The Copyright Holder may grant additional permissions, exceptions, or alternative licensing terms to any individual or organization through separate written authorization. Such authorization applies only to the parties named in it.
+
+## 9. Termination
+
+Your rights under this License terminate automatically if You fail to comply with any of its conditions. Termination does not affect the rights of other parties who remain in compliance. Terminated rights may be reinstated only by written authorization from the Copyright Holder.
+
+## 10. Reservation of Rights and Severability
+
+All rights not expressly granted by this License are reserved by the Copyright Holder.
+
+Nothing in this License limits rights granted by applicable law, mandatory statutory exceptions, or separate licenses previously granted.
+
+If any provision of this License is held unenforceable, the remaining provisions remain in effect to the fullest extent permitted by law.
+
+## 11. Disclaimer of Warranty and Limitation of Liability
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, LOSSES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+---
+
+## Note from the Author
+
+*This note is not part of the License terms.*
+
+I wrote this license in response to redistribution websites such as 9Minecraft, which republish developers' work without proper attribution, often alongside inaccurate compatibility information, misleading descriptions, and unrelated screenshots.
+
+I fully support legitimate development, experimentation, collaboration, and projects that build on my work. These restrictions exist only to discourage exploitative redistribution.
+
+If you need more permissive terms, please contact me directly. I'm open to granting broad or nearly unrestricted permissions on an individual basis.
